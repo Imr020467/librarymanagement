@@ -1,0 +1,274 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Library Management System</title>
+  <style>
+    body{font-family:system-ui,Segoe UI,Arial;margin:0;background:#0b1020;color:#eef}
+    header{padding:16px 20px;background:#101736;position:sticky;top:0;border-bottom:1px solid #223}
+    h1{margin:0;font-size:20px}
+    main{padding:20px;display:grid;gap:18px;max-width:1100px;margin:0 auto}
+    section{background:#0f1536;border:1px solid #223;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+    section .inner{padding:16px}
+    .grid{display:grid;gap:14px}
+    .grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+    label{font-size:12px;color:#a9b2d6}
+    input,select{width:100%;padding:10px;border-radius:10px;border:1px solid #223;background:#0e1533;color:#eef}
+    .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+    button{padding:10px 14px;border-radius:10px;border:1px solid #2b3a7a;background:#14205a;color:#fff;cursor:pointer}
+    button:hover{background:#18286f}
+    table{width:100%;border-collapse:collapse}
+    th,td{padding:10px;border-bottom:1px solid #223;text-align:left}
+    th{position:sticky;top:0;background:#0e1433}
+    .pill{font-size:12px;padding:4px 8px;border-radius:999px;border:1px solid #2b3a7a;background:#122052}
+    .ok{background:#0d3d2a;border-color:#1a7f55}
+    .warn{background:#4a400d;border-color:#c0a21a}
+    .bad{background:#4a1010;border-color:#b33}
+    @media (max-width:900px){.grid.two,.row{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <header><h1>📚 Library Management System</h1></header>
+  <main>
+    <section><div class="inner grid two">
+      <div><h2>Quick Stats</h2>
+        <div class="grid two">
+          <div><div class="pill">Books</div><h3 id="stat-books">–</h3></div>
+          <div><div class="pill">Members</div><h3 id="stat-members">–</h3></div>
+          <div><div class="pill">On Loan</div><h3 id="stat-issued">–</h3></div>
+          <div><div class="pill">Overdue</div><h3 id="stat-overdue">–</h3></div>
+        </div>
+      </div>
+      <div><h2>Shortcuts</h2>
+        <div class="actions">
+          <a href="#add-book"><button>Add Book</button></a>
+          <a href="#add-member"><button>Add Member</button></a>
+          <a href="#loans"><button>Manage Loans</button></a>
+        </div>
+      </div>
+    </div></section>
+
+    <section id="books"><div class="inner">
+      <h2>Books</h2>
+      <div style="overflow:auto;max-height:45vh">
+        <table>
+          <thead><tr><th>Title</th><th>Author</th><th>Genre</th><th>ISBN</th><th>Status</th></tr></thead>
+          <tbody id="books-tbody"></tbody>
+        </table>
+      </div>
+    </div></section>
+
+    <section id="members"><div class="inner">
+      <h2>Members</h2>
+      <div style="overflow:auto;max-height:45vh">
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Status</th></tr></thead>
+          <tbody id="members-tbody"></tbody>
+        </table>
+      </div>
+    </div></section>
+
+    <section id="loans"><div class="inner">
+      <h2>Loans</h2>
+      <div class="grid two">
+        <div>
+          <h3>Issue Book</h3>
+          <div class="row">
+            <div><label>Member</label><input id="issue-member" placeholder="Member name" /></div>
+            <div><label>Book ISBN</label><input id="issue-isbn" placeholder="978-…" /></div>
+          </div>
+          <div class="row">
+            <div><label>Issue Date</label><input id="issue-date" type="date" /></div>
+            <div><label>Due Date</label><input id="due-date" type="date" /></div>
+          </div>
+          <div class="actions">
+            <button id="btn-issue">Issue</button>
+            <button id="btn-clear-issue" type="button">Clear</button>
+          </div>
+        </div>
+        <div>
+          <h3>Return / Renew</h3>
+          <div class="row">
+            <div><label>Member</label><input id="return-member" placeholder="Member name" /></div>
+            <div><label>Book ISBN</label><input id="return-isbn" placeholder="978-…" /></div>
+          </div>
+          <div class="row">
+            <div><label>Return Date</label><input id="return-date" type="date" /></div>
+            <div><label>Renew</label>
+              <select id="renew-days">
+                <option value="">Select days</option>
+                <option value="7">+7 days</option>
+                <option value="14">+14 days</option>
+                <option value="30">+30 days</option>
+              </select>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="btn-return">Return</button>
+            <button id="btn-renew">Renew</button>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:16px">Current Loans</h3>
+      <div style="overflow:auto;max-height:40vh">
+        <table>
+          <thead><tr><th>#</th><th>Member</th><th>Book</th><th>ISBN</th><th>Issued</th><th>Due</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="loans-tbody"></tbody>
+        </table>
+      </div>
+    </div></section>
+
+    <section id="add-book"><div class="inner">
+      <h2>Add Book</h2>
+      <div class="row">
+        <div><label>Title</label><input id="title" /></div>
+        <div><label>Author</label><input id="author" /></div>
+      </div>
+      <div class="row">
+        <div><label>Genre</label><input id="genre" /></div>
+        <div><label>ISBN</label><input id="isbn" placeholder="978-…" /></div>
+      </div>
+      <div class="actions"><button id="btn-save-book">Save Book</button></div>
+    </div></section>
+
+    <section id="add-member"><div class="inner">
+      <h2>Add Member</h2>
+      <div class="row">
+        <div><label>Full Name</label><input id="member-name" /></div>
+        <div><label>Email</label><input id="member-email" type="email" /></div>
+      </div>
+      <div class="row">
+        <div><label>Phone</label><input id="member-phone" /></div>
+        <div><label>Status</label>
+          <select id="member-status"><option>Active</option><option>Suspended</option></select>
+        </div>
+      </div>
+      <div class="actions"><button id="btn-create-member">Create Member</button></div>
+    </div></section>
+  </main>
+
+  <script>
+    const API = "http://localhost:5000/api";
+
+
+    const qs = (s)=>document.querySelector(s);
+    const qsa = (s)=>Array.from(document.querySelectorAll(s));
+
+    async function api(path, opts={}) {
+      const res = await fetch(API + path, Object.assign({headers:{"Content-Type":"application/json"}}, opts));
+      if(!res.ok){ throw new Error(await res.text()); }
+      return res.json();
+    }
+
+    const pill = (status)=>{
+      const cls = status==="Available"||status==="Issued"?"ok":status==="Returned"?"":"warn";
+      return `<span class="pill ${cls}">${status}</span>`;
+    }
+
+    function setStats({booksCount,membersCount,issuedCount,overdueCount}){
+      qs("#stat-books").textContent = booksCount;
+      qs("#stat-members").textContent = membersCount;
+      qs("#stat-issued").textContent = issuedCount;
+      qs("#stat-overdue").textContent = overdueCount;
+    }
+
+    async function loadBooks(){
+      const data = await api("/books");
+      const tbody = qs("#books-tbody");
+      tbody.innerHTML = data.map(b=>`
+        <tr><td>${b.title}</td><td>${b.author}</td><td>${b.genre||""}</td><td>${b.isbn}</td><td>${pill(b.status)}</td></tr>
+      `).join("");
+      return data;
+    }
+
+    async function loadMembers(){
+      const data = await api("/members");
+      const tbody = qs("#members-tbody");
+      tbody.innerHTML = data.map(m=>`
+        <tr><td>${m.name}</td><td>${m.email||""}</td><td>${m.phone||""}</td><td>${pill(m.status||"Active")}</td></tr>
+      `).join("");
+      return data;
+    }
+
+    async function loadLoans(){
+      const data = await api("/loans");
+      const tbody = qs("#loans-tbody");
+      tbody.innerHTML = data.map(l=>`
+        <tr>
+          <td>${l.id}</td><td>${l.member}</td><td>${l.bookTitle||""}</td><td>${l.isbn}</td>
+          <td>${l.issued}</td><td>${l.due}</td><td>${pill(l.status)}</td>
+          <td>${l.status==="Issued" ? `<button data-return="${l.id}">Return</button> <button data-renew="${l.id}" data-days="7">+7d</button>` : ""}</td>
+        </tr>
+      `).join("");
+
+      qsa("[data-return]").forEach(b=>b.onclick=async()=>{ await api(`/loans/${b.dataset.return}/return`,{method:"PUT"}); await refresh(); });
+      qsa("[data-renew]").forEach(b=>b.onclick=async()=>{ await api(`/loans/${b.dataset.renew}/renew`,{method:"PUT",body:JSON.stringify({days:Number(b.dataset.days)||7})}); await refresh(); });
+
+      return data;
+    }
+
+    async function refresh(){
+      const [books, members, loans] = await Promise.all([loadBooks(), loadMembers(), loadLoans()]);
+      const today = new Date().toISOString().slice(0,10);
+      const issued = loans.filter(l=>l.status==="Issued");
+      const overdue = issued.filter(l=>l.due < today);
+      setStats({ booksCount: books.length, membersCount: members.length, issuedCount: issued.length, overdueCount: overdue.length });
+    }
+
+    // Form handlers
+    qs("#btn-save-book").onclick = async ()=>{
+      const title = qs("#title").value.trim();
+      const author = qs("#author").value.trim();
+      const genre = qs("#genre").value.trim();
+      const isbn = qs("#isbn").value.trim();
+      if(!title || !author || !isbn) return alert("Title, Author, ISBN required");
+      try{ await api("/books",{method:"POST",body:JSON.stringify({title,author,genre,isbn})}); location.hash="#books"; await refresh(); }catch(e){ alert(e.message); }
+    };
+
+    qs("#btn-create-member").onclick = async ()=>{
+      const name = qs("#member-name").value.trim();
+      const email = qs("#member-email").value.trim();
+      const phone = qs("#member-phone").value.trim();
+      const status = qs("#member-status").value;
+      if(!name) return alert("Name required");
+      try{ await api("/members",{method:"POST",body:JSON.stringify({name,email,phone,status})}); location.hash="#members"; await refresh(); }catch(e){ alert(e.message); }
+    };
+
+    qs("#btn-issue").onclick = async ()=>{
+      const member = qs("#issue-member").value.trim();
+      const isbn = qs("#issue-isbn").value.trim();
+      const issued = qs("#issue-date").value || new Date().toISOString().slice(0,10);
+      const due = qs("#due-date").value;
+      if(!member || !isbn || !due) return alert("Member, ISBN, Due required");
+      try{ await api("/loans",{method:"POST",body:JSON.stringify({member,isbn,issued,due})}); await refresh(); }catch(e){ alert(e.message); }
+    };
+
+    qs("#btn-return").onclick = async ()=>{
+      const isbn = qs("#return-isbn").value.trim();
+      const member = qs("#return-member").value.trim();
+      const loans = await api("/loans");
+      const l = loans.find(x => x.isbn===isbn && x.status==="Issued" && (!member || x.member===member));
+      if(!l) return alert("Active loan not found");
+      await api(`/loans/${l.id}/return`,{method:"PUT"});
+      await refresh();
+    };
+
+    qs("#btn-renew").onclick = async ()=>{
+      const isbn = qs("#return-isbn").value.trim();
+      const member = qs("#return-member").value.trim();
+      const days = Number(qs("#renew-days").value||0);
+      if(!isbn || !days) return alert("Provide ISBN and days");
+      const loans = await api("/loans");
+      const l = loans.find(x => x.isbn===isbn && x.status==="Issued" && (!member || x.member===member));
+      if(!l) return alert("Active loan not found");
+      await api(`/loans/${l.id}/renew`,{method:"PUT",body:JSON.stringify({days})});
+      await refresh();
+    };
+
+    refresh().catch(console.error);
+  </script>
+</body>
+</html>
